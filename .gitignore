@@ -1,0 +1,20 @@
+.DS_Store
+__MACOSX/
+._*
+*.nes
+*.smc
+*.gb
+*.gbc
+*.gba
+*.rom
+build/
+*.uf2
+*.elf
+*.bin
+*.hex
+
+# Processing converter outputs / exported binaries
+tools/picobits_converter/picobits_converted/
+tools/picobits_converter/macos-*/
+tools/picobits_converter/windows-*/
+tools/picobits_converter/linux-*/

@@ -1,0 +1,23 @@
+Category,Part,Model/Spec,Qty_Lite,Qty_Pro,Reference_URL,Notes
+PCB,PicoBits PCB,2-layer 1.6mm (v1 SPI0 or v3 4-bit SDIO),1,1,,Use v1_spi/PicoBits_v1_gerber.zip or v3_sdio/PicoBits_v3_gerber.zip
+MCU,Raspberry Pi Pico / Pico 2,RP2040 (SC0915) or RP2350,1,1,https://akizukidenshi.com/catalog/g/g116132/,Both v1 and v3 support Pico and Pico 2
+Display,1.54" IPS TFT LCD,"ST7789 240x240 SPI (8-pin)",1,1,https://akizukidenshi.com/catalog/g/g131019/,GND/VCC/SCL/SDA/RST/DC/CS/BL
+Input,5-way Joystick,Alps Alpine SKRHABE010 (or SKRHAAE010),1,1,https://akizukidenshi.com/catalog/g/g114676/,GP3-GP7 (pull-up)
+Input,Tactile Push Switch (A/B),Alps Alpine SKPMAPE010,2,2,https://www.digikey.jp/ja/products/detail/alps-alpine/SKPMAPE010/19529341,GP14 (A) / GP15 (B)
+Audio,3.5mm Stereo Jack,MJ-495 / SJ1-3523N,1,1,https://akizukidenshi.com/catalog/g/g112478/,GP2 PWM audio out
+Audio,13mm Thin Speaker,SP-1304-2,0,1,https://electronicwork.shop/items/65a09b6be88e810a038f5203,Optional on Lite
+Power,Slide Power Switch,SSAJ120100 / EG1215AA,1,1,https://akizukidenshi.com/catalog/g/g113989/,3-pin slide switch
+Storage,microSD Card Socket,MSD-11-A,0,1,https://www.digikey.jp/ja/products/detail/cui-devices/MSD-11-A/21798680,SMD; required for AVI video & slideshows
+Storage,microSD Card,8GB Class 10 (FAT32),0,1,,User-supplied
+Power,LiPo Battery,300mAh 3.7V,0,1,,Optional; Pro autonomous power
+Power,LiPo Charger IC,LTC4054 / MCP73831 (SOT-23),0,1,https://akizukidenshi.com/catalog/g/g113288/,SMD
+Power,Schottky Diode,1N5819 (1N5819HW-7-F),0,1,https://www.digikey.jp/ja/products/detail/diodes-incorporated/1N5819HW-7-F/815283,Power path protection
+Indicator,Chip LED (Green),1608 (0603) Green,0,1,https://akizukidenshi.com/catalog/g/g108275/,Charge indicator
+Indicator,Chip LED (Red),1608 (0603) Red,0,1,https://akizukidenshi.com/catalog/g/g108274/,Charge indicator
+Passive,Chip Resistor 1kΩ,1608 (0603) 1kΩ,0,1,,Charger / LED circuit
+Passive,Chip Resistor 2kΩ,1608 (0603) 2kΩ,0,1,,Charger current programming
+Passive,Chip Resistor 10kΩ,1608 (0603) 10kΩ,0,1,https://www.digikey.jp/ja/products/detail/stackpole-electronics-inc/RMCF0603JT10K0/1758104,Light sensor pull-down
+Passive,Chip Capacitor 10µF,1608 (0603) 10µF,0,1,,Charger decoupling
+Sensor,Temperature Sensor,MCP9700-E/TO,0,1,https://akizukidenshi.com/catalog/g/g109692/,GP26 (ADC0)
+Sensor,Ambient Light Sensor,ALS-PT19-315C-L177-TR8,0,1,https://www.digikey.jp/ja/products/detail/everlight-electronics-co-ltd/ALS-PT19-315C-L177-TR8/2675735,GP27 (ADC1)
+Mechanical,Self-tapping Screw,M3 x 10mm countersunk stainless,3,3,https://www.amazon.co.jp/dp/B01N57W071/,For 3D printed case (PicoBits_CASE.stl)
