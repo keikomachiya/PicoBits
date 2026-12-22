@@ -19,16 +19,26 @@
 ## 開発環境のセットアップ（Arduino IDE）
 
 1. **ボードマネージャ**で `Raspberry Pi Pico/RP2040`（Earle Philhower 版 `arduino-pico` コア）をインストール
+   - 動作確認済みバージョン：`arduino-pico 5.4.0`（`SdFat` 同梱）
 2. **ライブラリマネージャ**で以下をインストール：
-   - `LovyanGFX`
-   - `SdFat`
-   - `Mozzi`（サウンド系サンプル `09`〜`12` で使用）
-3. 本リポジトリの **`libraries/PicoBits/`** と **`libraries/JPEGDEC/`** の両方を Arduino の `libraries/` フォルダへコピー（`JPEGDEC` は RP2040/RP2350 最適化済みのため同梱版を使用してください）
-4. Arduino IDE の推奨設定：
+   - `LovyanGFX`（動作確認済み：`1.3.1`）
+   - `SdFat`（`arduino-pico` 同梱版を使用可）
+   - `Mozzi`（動作確認済み：`1.1.2`、サウンド系サンプル `09`〜`12` で使用）
+3. 本リポジトリの **`libraries/PicoBits/`** と **`libraries/JPEGDEC/`** の両方を Arduino の `libraries/` フォルダへコピー（[Releases](https://github.com/keikomachiya/PicoBits/releases) の `PicoBits_Libraries_*.zip` を展開すると簡単です。`JPEGDEC` は RP2040/RP2350 最適化済みのため同梱版を使用してください）
+4. Arduino IDE のボード設定：
    - **Board**: `Raspberry Pi Pico`（または `Raspberry Pi Pico 2`）
-   - **CPU Speed**: `250 MHz (Overclock)`（実用標準）
-   - **Optimize**: `Optimize Even More (-O3)`
+   - **初心者向け標準設定**（Stage 1〜5）：通常クロック（`133 MHz` / `150 MHz`）で安定動作
+   - **動画・高負荷向け高速設定**（Stage 6 の `24`〜`26` 等）：`CPU Speed: 250 MHz (Overclock)` / `Optimize: Optimize Even More (-O3)`
    - ※`25b_av_player_littlefs` のみ **Flash Size**: `2MB (Sketch: 1MB, FS: 1MB)`
+
+### 最初に動かす 1 本
+1. `examples/00_input_test` を書き込み、液晶表示と A/B・ジョイスティックの反応を確認
+2. `examples/00a_hello_draw` を書き込み、円・四角・文字の座標や色を 1 箇所変えて再書き込みできれば準備完了です
+
+### つまずきやすいポイント（トラブルシューティング）
+- **ポート（`UF2 Board`）が表示されない**：充電専用 USB ケーブルではなく**データ通信対応の USB 2.0 ケーブル**を使用し、`BOOTSEL` ボタンを押しながら接続してください。
+- **コンパイル時に `JPEGDEC` や `PicoBits.h` が見つからない**：`libraries/PicoBits` と `libraries/JPEGDEC` の両方が `Documents/Arduino/libraries/` 直下にあるか確認してください（二重フォルダになっていないこと）。
+- **画像や動画の色・速度がおかしい**：`JPEGDEC` が公式ライブラリマネージャ版に上書きされていないか確認し、動画再生時は `CPU Speed: 250 MHz (Overclock)`・`Optimize: -O3` を選択してください。
 
 ---
 
@@ -62,9 +72,9 @@
 ### Stage 3：センサとフィジカル・コンピューティング
 | フォルダ | 学ぶこと・内容 |
 | :--- | :--- |
-| `13a_ambient_light_sensor` | 環境光・UV センサ（ALS-PT19: GP27）のリアルタイム計測 |
+| `13a_ambient_light_sensor` | 環境光センサ（ALS-PT19: GP27）の明るさ・電圧リアルタイム計測 |
 | `13b_temperature_sensor` | 温度センサ（MCP9700: GP26）＋ Pico 内蔵温度センサ計測 |
-| `13c_sunny_charm` | **【センサ統合応用】** 光・UV と温度で表情が変わる 100% 文字・AA てるてる坊主（A で晴れを願う） |
+| `13c_sunny_charm` | **【センサ統合応用】** 明るさと温度で表情が変わる 100% 文字・AA てるてる坊主（A で晴れを願う） |
 
 ### Stage 4：日本語テキスト・ナラティブ（ADV）表現
 | フォルダ | 学ぶこと・内容 |

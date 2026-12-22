@@ -134,15 +134,22 @@ class PicoBits {
     return (mV - 500.0f) / 10.0f;
   }
 
-  // ALS-PT19 ambient light sensor on GP27 (0..4095)
+  // ALS-PT19 visible ambient light sensor on GP27 (0..4095)
+  // Note: ALS-PT19 matches human photopic response (~390-700 nm); it is NOT a dedicated UV sensor.
   int readLight() const {
     return analogRead(PB_PIN_LIGHT);
   }
 
-  // Approximate UV index from ALS-PT19 voltage
-  float readUVIndex() const {
+  // ALS-PT19 output voltage in volts (0.0 .. ~3.3 V)
+  float readLightVoltage() const {
     int raw = analogRead(PB_PIN_LIGHT);
-    return (static_cast<float>(raw) * 3.3f) / 4096.0f / 0.1f;
+    return (static_cast<float>(raw) * 3.3f) / 4096.0f;
+  }
+
+  // Backward-compatible relative brightness index (voltage / 0.1 V, 0..33).
+  // Kept for compatibility only; ALS-PT19 does NOT measure true UV index.
+  float readUVIndex() const {
+    return readLightVoltage() / 0.1f;
   }
 
   static const char* boardName() { return PicoBitsSD::boardName(); }

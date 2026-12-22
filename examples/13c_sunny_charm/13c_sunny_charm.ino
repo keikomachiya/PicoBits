@@ -2,7 +2,7 @@
  * 13c_sunny_charm for PicoBits（100% 文字・AA てるてる坊主）
  *
  * 図形描画を一切使わず、100% 文字（アスキーアート／顔文字）だけで描く
- * シンプルなてるてる坊主です。環境光／UV センサ（ALS-PT19: GP27）と
+ * シンプルなてるてる坊主です。環境光センサ（ALS-PT19: GP27）と
  * 温度センサ（MCP9700: GP26）、および A ボタンの願いに連動して表情が変わります。
  *
  * 文字の「意味」と「見た目」を掛け合わせた詩を具体詩（コンクリートポエトリー）と言いますが、
@@ -14,10 +14,10 @@
  *   ・Aで万歳  ：( ‘∀‘ ) ＋ \ | \/（万歳ポーズ＋キラキラ）
  *   ・びっくり ：1:(;º_º) 2:( 。-ω-) 3:(' ゜ω゜) 4:(し・ω・) を切替
  *   ・苦笑い   ：(WISH 20〜69%)            (; ^_^)
- *   ・バテた   ：(マイコン高温 >= 38℃ / 強いUV / 外が暑い) (; *_*)
+ *   ・バテた   ：(マイコン高温 >= 38℃ / 強い日差し / 外が暑い) (; *_*)
  *   ・雨 / 雪  ：(WISH < 20% / 9℃以下)     ("T . T) / (; >_<)
  *   ・睡眠     ：(暗い < 180)              ( --_-) ＋ Z（大）Z（中）z（小）
- *   ・屋外日差し：(明るい屋外 UV >= 18)    (  ^ ^ )
+ *   ・屋外日差し：(明るい屋外 >= 1.8 V)    (  ^ ^ )
  *   ・WISH高い ：1:(〃・ω・〃) 2:( ´・ω・`) を切替
  *
  * 操作:
@@ -33,9 +33,9 @@ static constexpr int LIGHT_PIN = 27;
 static constexpr int TEMP_PIN  = 26;
 
 static constexpr int   DARK_TH       = 180;    // これ未満は暗い（睡眠）
-// ALS-PT19（可視光センサ）の出力電圧を 0.1 V で割った明るさ目安（0〜33）のしきい値
-static constexpr float OUTDOOR_UV_TH     = 18.0f;  // 屋外の日差し目安（明るい屋外 ≈ 18 以上）
-static constexpr float STRONG_UV_TH      = 26.0f;  // 強い直射日光目安（バテた ≈ 26 以上）
+// ALS-PT19（可視光環境光センサ）の出力電圧（0.0〜3.3 V）のしきい値
+static constexpr float OUTDOOR_V_TH      = 1.8f;   // 屋外の日差し目安（明るい屋外 ≈ 1.8 V 以上）
+static constexpr float STRONG_V_TH       = 2.6f;   // 強い直射日光目安（バテた ≈ 2.6 V 以上）
 static constexpr int   SHOCK_DELTA   = 350;    // 急激な光変化（びっくり）
 static constexpr float HOT_TEMP_C        = 33.0f;  // 外気温がこれ以上は暑い（バテた）
 static constexpr float CPU_HOT_TEMP_C    = 38.0f;  // マイコン温度がこれ以上は熱い（バテた）
@@ -113,8 +113,8 @@ void setup() {
 void loop() {
   pb.update();
 
-  int lightVal  = readLight();
-  float uvIndex = ((float)lightVal * 3.3f) / 4096.0f / 0.1f; // 明るさの目安値（0〜33）
+  int lightVal    = readLight();
+  float lightVolt = ((float)lightVal * 3.3f) / 4096.0f; // 環境光センサ出力電圧（0.00〜3.30 V）
   float tempC   = readAirTempC();
   float coreC   = readCoreTempC();
 
@@ -170,9 +170,9 @@ void loop() {
   wasShock = isShock;
   bool isDark    = (lightVal < DARK_TH);
   bool isCpuHot  = (coreC >= CPU_HOT_TEMP_C);
-  bool isHighUV  = (uvIndex >= STRONG_UV_TH);
-  bool isOutdoor = (uvIndex >= OUTDOOR_UV_TH);
-  bool isTired   = isCpuHot || isHighUV || (tempC >= HOT_TEMP_C);
+  bool isStrongSun = (lightVolt >= STRONG_V_TH);
+  bool isOutdoor   = (lightVolt >= OUTDOOR_V_TH);
+  bool isTired     = isCpuHot || isStrongSun || (tempC >= HOT_TEMP_C);
   bool isSnow    = (tempC < SNOW_TEMP_C);
   bool isCold    = (tempC <= COLD_TEMP_C);
   bool isRain    = (wish < 20.0f);
@@ -251,9 +251,9 @@ void loop() {
   } else if (isTired) {
     // バテた: (; *_*)
     canvas.drawString("(; *_*)", faceX + 4, faceY);
-    if (isCpuHot)      msg = "あたまが あついよ… ねかせて";
-    else if (isHighUV) msg = "そとは まぶしい! UVつよい…";
-    else               msg = "あつくて バテたよ…";
+    if (isCpuHot)         msg = "あたまが あついよ… ねかせて";
+    else if (isStrongSun) msg = "そとは まぶしい! ひざし つよい…";
+    else                  msg = "あつくて バテたよ…";
     msgCol = ACCENT;
   } else if (isRain) {
     // 雨 / 雪: ("T . T)
@@ -358,7 +358,7 @@ void loop() {
   canvas.drawString(msg, 12, 186);
 
   char info[48];
-  snprintf(info, sizeof(info), "L:%4d UV:%4.1f A:%4.1f C:%4.1f", lightVal, uvIndex, tempC, coreC);
+  snprintf(info, sizeof(info), "L:%4d V:%4.2f A:%4.1f C:%4.1f", lightVal, lightVolt, tempC, coreC);
   canvas.setTextColor(INK);
   canvas.drawString(info, 12, 204);
 
